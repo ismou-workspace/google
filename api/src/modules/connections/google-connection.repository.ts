@@ -1,4 +1,5 @@
-import { and, eq, lte } from 'drizzle-orm';
+import type { SecretBox } from '@ismou-workspace/server-kit';
+import { eq, lte } from 'drizzle-orm';
 import type { GoogleDatabase } from '../../database/google-database';
 import { googleConnections } from './google-connection.entity';
 import { googleLinkAttempts } from './google-link-attempt.entity';
@@ -23,22 +24,57 @@ export interface GoogleLinkAttempt {
   expiresAt: Date;
 }
 
-export function createGoogleConnectionRepository(database: GoogleDatabase) {
+type Tokens = Pick<
+  GoogleConnectionRecord,
+  'accessToken' | 'accessTokenExpiresAt' | 'refreshToken'
+> &
+  Partial<Pick<GoogleConnectionRecord, 'scope'>>;
+
+/**
+ * The links to Google: their tokens sealed in the database, opened as they are read. A sealed
+ * token differs at each sealing: which link a token belongs to is told by opening it.
+ */
+export function createGoogleConnectionRepository(database: GoogleDatabase, secrets: SecretBox) {
+  const row = (accountId: string) =>
+    database
+      .select()
+      .from(googleConnections)
+      .where(eq(googleConnections.accountId, accountId))
+      .get();
+
+  /** The link, its tokens opened; none when the bridge's key can't open them. */
+  function open(
+    found: typeof googleConnections.$inferSelect | undefined,
+  ): GoogleConnectionRecord | undefined {
+    if (!found) return undefined;
+    const refreshToken = secrets.open(found.refreshToken);
+    const accessToken = secrets.open(found.accessToken);
+    return refreshToken !== undefined && accessToken !== undefined
+      ? { ...found, refreshToken, accessToken }
+      : undefined;
+  }
+
+  const sealed = <Values extends Partial<Tokens>>(values: Values): Values => ({
+    ...values,
+    ...(values.refreshToken !== undefined && { refreshToken: secrets.seal(values.refreshToken) }),
+    ...(values.accessToken !== undefined && { accessToken: secrets.seal(values.accessToken) }),
+  });
+
+  /** Whether the account's link is still the one made with `refreshToken`. */
+  const isLinkOf = (accountId: string, refreshToken: string) =>
+    open(row(accountId))?.refreshToken === refreshToken;
+
   return {
     find(accountId: string): GoogleConnectionRecord | undefined {
-      return database
-        .select()
-        .from(googleConnections)
-        .where(eq(googleConnections.accountId, accountId))
-        .get();
+      return open(row(accountId));
     },
 
     /** Links (or links again) the account's Google account. */
     replace(connection: GoogleConnectionRecord) {
-      const { accountId, ...values } = connection;
+      const { accountId, ...values } = sealed(connection);
       database
         .insert(googleConnections)
-        .values(connection)
+        .values({ accountId, ...values })
         .onConflictDoUpdate({ target: googleConnections.accountId, set: values })
         .run();
     },
@@ -48,38 +84,26 @@ export function createGoogleConnectionRepository(database: GoogleDatabase) {
      * scope, when Google tells it): only while the link is still the one refreshed from
      * `refreshedFrom` (not linked again since).
      */
-    updateTokens(
-      accountId: string,
-      refreshedFrom: string,
-      tokens: Pick<
-        GoogleConnectionRecord,
-        'accessToken' | 'accessTokenExpiresAt' | 'refreshToken'
-      > &
-        Partial<Pick<GoogleConnectionRecord, 'scope'>>,
-    ) {
-      database
-        .update(googleConnections)
-        .set(tokens)
-        .where(
-          and(
-            eq(googleConnections.accountId, accountId),
-            eq(googleConnections.refreshToken, refreshedFrom),
-          ),
-        )
-        .run();
+    updateTokens(accountId: string, refreshedFrom: string, tokens: Tokens) {
+      database.transaction((transaction) => {
+        if (!isLinkOf(accountId, refreshedFrom)) return;
+        transaction
+          .update(googleConnections)
+          .set(sealed(tokens))
+          .where(eq(googleConnections.accountId, accountId))
+          .run();
+      });
     },
 
     /** Drops the link made with `refreshToken`, unless the account linked again since. */
     deleteByRefreshToken(accountId: string, refreshToken: string) {
-      database
-        .delete(googleConnections)
-        .where(
-          and(
-            eq(googleConnections.accountId, accountId),
-            eq(googleConnections.refreshToken, refreshToken),
-          ),
-        )
-        .run();
+      database.transaction((transaction) => {
+        if (!isLinkOf(accountId, refreshToken)) return;
+        transaction
+          .delete(googleConnections)
+          .where(eq(googleConnections.accountId, accountId))
+          .run();
+      });
     },
 
     delete(accountId: string) {
@@ -90,6 +114,26 @@ export function createGoogleConnectionRepository(database: GoogleDatabase) {
     deleteAll() {
       database.delete(googleConnections).run();
       database.delete(googleLinkAttempts).run();
+    },
+
+    /** Seals the tokens earlier versions kept in the clear: once, at the start. */
+    sealCleartext() {
+      database.transaction((transaction) => {
+        for (const found of transaction.select().from(googleConnections).all()) {
+          const { refreshToken, accessToken } = found;
+          if (secrets.isSealed(refreshToken) && secrets.isSealed(accessToken)) continue;
+          transaction
+            .update(googleConnections)
+            .set({
+              refreshToken: secrets.isSealed(refreshToken)
+                ? refreshToken
+                : secrets.seal(refreshToken),
+              accessToken: secrets.isSealed(accessToken) ? accessToken : secrets.seal(accessToken),
+            })
+            .where(eq(googleConnections.accountId, found.accountId))
+            .run();
+        }
+      });
     },
 
     createAttempt(attempt: GoogleLinkAttempt) {

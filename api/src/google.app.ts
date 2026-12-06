@@ -1,7 +1,7 @@
 import { createPlatform, type PlatformConfig } from '@ismou-workspace/app-server';
 import { appEndpoint } from '@ismou-workspace/contracts';
 import { GOOGLE_API_PATHS } from '@ismou-workspace/google-contracts';
-import { createApiApp, type Logger } from '@ismou-workspace/server-kit';
+import { createApiApp, type Logger, type SecretBox } from '@ismou-workspace/server-kit';
 import { appFaviconSvg } from '@ismou-workspace/ui/brand';
 import type { GoogleDatabase } from './database/google-database';
 import type { GoogleConfig } from './google.config';
@@ -23,6 +23,8 @@ import { createGoogleEventProviders } from './modules/events/google-event.provid
 export interface GoogleAppOptions {
   database: GoogleDatabase;
   config: GoogleConfig;
+  /** Seals the OAuth client's secret and the links' tokens in the database (`loadSecretKey`). */
+  secrets: SecretBox;
   /** Logs every request and platform failures. Without one (tests), nothing is logged. */
   logger?: Logger;
   /** Outbound HTTP to the core (tests). Defaults to the global `fetch`. */
@@ -53,14 +55,18 @@ export function googlePlatformConfig(
 export function createGoogleApp({
   database,
   config,
+  secrets,
   logger,
   fetch,
   googleFetch,
 }: GoogleAppOptions) {
-  const connections = createGoogleConnectionRepository(database);
+  const connections = createGoogleConnectionRepository(database, secrets);
+  const clients = createGoogleClientRepository(database, secrets);
+  clients.sealCleartext();
+  connections.sealCleartext();
   // The client at Google: set by an administrator in the bridge, none at first.
   const clientService = createGoogleClientService({
-    clients: createGoogleClientRepository(database),
+    clients,
     connections,
     redirectUri: appEndpoint(config.publicUrl, GOOGLE_API_PATHS.callback),
     fetch: googleFetch,

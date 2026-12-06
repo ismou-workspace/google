@@ -8,6 +8,7 @@ export const googleClient = sqliteTable('google_client', {
   /** Always `GOOGLE_CLIENT_ROW`: there is one client. */
   id: text().primaryKey(),
   clientId: text().notNull(),
+  /** Sealed (`SecretBox`): never in the clear. */
   clientSecret: text().notNull(),
   /** The administrator who set it last (the core's account id). */
   updatedBy: text().notNull(),

@@ -4,6 +4,7 @@ import {
   originVariable,
   parseEnvironment,
   portVariable,
+  secretKeyVariable,
   webRootVariable,
 } from '@ismou-workspace/server-kit';
 import { z } from 'zod';
@@ -18,6 +19,8 @@ const GoogleEnvironmentSchema = z.object({
   /** Where this server reaches the core directly (the core runs it, on the loopback interface). */
   CORE_INTERNAL_URL: originVariable().optional(),
   DATABASE_PATH: z.string().min(1).default('./data/google.db'),
+  /** The key sealing the OAuth client's secret and the links' tokens; by default, a file beside the database. */
+  SECRET_KEY: secretKeyVariable(),
   WEB_ROOT: webRootVariable(resolve(import.meta.dirname, '../../web/dist')),
   MIGRATIONS_FOLDER: z
     .string()
@@ -33,6 +36,7 @@ export function loadGoogleConfig(environment = process.env) {
     coreUrl: variables.CORE_URL,
     coreInternalUrl: variables.CORE_INTERNAL_URL,
     databasePath: variables.DATABASE_PATH,
+    secretKey: variables.SECRET_KEY,
     webRoot: variables.WEB_ROOT,
     migrationsFolder: variables.MIGRATIONS_FOLDER,
   };

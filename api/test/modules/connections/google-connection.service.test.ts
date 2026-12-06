@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { IN_MEMORY_DATABASE } from '@ismou-workspace/server-kit';
+import { createSecretBox, IN_MEMORY_DATABASE, loadSecretKey } from '@ismou-workspace/server-kit';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { openGoogleDatabase } from '../../../src/database/google-database';
@@ -23,7 +23,8 @@ function setup(refreshAnswer: () => Promise<GoogleTokens | undefined>) {
     databasePath: IN_MEMORY_DATABASE,
     migrationsFolder: resolve(import.meta.dirname, '../../../drizzle'),
   });
-  const connections = createGoogleConnectionRepository(database);
+  const secrets = createSecretBox(loadSecretKey({ databasePath: IN_MEMORY_DATABASE }));
+  const connections = createGoogleConnectionRepository(database, secrets);
   const link = (refreshToken: string) =>
     connections.replace({
       accountId: ADA,
@@ -98,15 +99,33 @@ describe('Google scopes', () => {
   });
 
   it('gives the links made before scopes were kept what the bridge asked for then', () => {
-    const { database } = setup(async () => undefined);
-    // As the previous version wrote it: no scope.
+    const { database, connections } = setup(async () => undefined);
+    // As the previous version wrote it: no scope, its tokens in the clear.
     database.run(
       sql`INSERT INTO google_connections (account_id, google_email, refresh_token, access_token, access_token_expires_at, connected_at)
           VALUES ('older', 'grace@gmail.com', 'r', 'a', 0, 0)`,
     );
+    connections.sealCleartext();
 
-    expect(createGoogleConnectionRepository(database).find('older')?.scope).toBe(
-      SCOPE_BEFORE_DRIVE,
-    );
+    expect(connections.find('older')).toMatchObject({
+      refreshToken: 'r',
+      accessToken: 'a',
+      scope: SCOPE_BEFORE_DRIVE,
+    });
+  });
+
+  it('keeps the tokens sealed: what its key no longer opens is no link', () => {
+    const { database } = setup(async () => undefined);
+    const stored = () =>
+      database.all<{ refresh_token: string; access_token: string }>(
+        sql`SELECT refresh_token, access_token FROM google_connections WHERE account_id = ${ADA}`,
+      )[0];
+
+    expect(stored()?.refresh_token).toMatch(/^v1\./);
+    expect(stored()?.access_token).toMatch(/^v1\./);
+    expect(stored()?.refresh_token).not.toContain('first-link');
+
+    const otherBox = createSecretBox(loadSecretKey({ databasePath: IN_MEMORY_DATABASE }));
+    expect(createGoogleConnectionRepository(database, otherBox).find(ADA)).toBeUndefined();
   });
 });

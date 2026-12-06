@@ -8,6 +8,7 @@ export const googleConnections = sqliteTable('google_connections', {
   /** The platform account (the core's id). */
   accountId: text().primaryKey(),
   googleEmail: text().notNull(),
+  /** Sealed (`SecretBox`), as the access token: never in the clear. */
   refreshToken: text().notNull(),
   accessToken: text().notNull(),
   accessTokenExpiresAt: integer({ mode: 'timestamp_ms' }).notNull(),

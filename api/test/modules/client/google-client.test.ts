@@ -4,6 +4,8 @@ import {
   type GoogleConnection,
 } from '@ismou-workspace/google-contracts';
 import { describe, expect, it } from 'vitest';
+import { googleClient } from '../../../src/modules/client/google-client.entity';
+import { createGoogleClientRepository } from '../../../src/modules/client/google-client.repository';
 import { ADA, createGoogleTestApp, GRACE, PUBLIC_URL } from '../../support/google-test-app';
 
 const REDIRECT_URI = `${PUBLIC_URL}${GOOGLE_API_PATHS.callback}`;
@@ -58,6 +60,23 @@ describe("the bridge's client at Google", () => {
     });
     expect(JSON.stringify(read)).not.toContain('very-secret');
     expect((await connection()).configured).toBe(true);
+  });
+
+  it('keeps its secret sealed, and seals the one an earlier version kept in the clear', async () => {
+    const { test, administrator, call } = setup();
+    await call(administrator, 'PUT', {
+      clientId: 'id.apps.googleusercontent.com',
+      clientSecret: 'GOCSPX-very-secret-wxyz',
+    });
+    const stored = () => test.database.select().from(googleClient).get()?.clientSecret;
+    expect(stored()).toMatch(/^v1\./);
+    expect(stored()).not.toContain('very-secret');
+
+    test.database.update(googleClient).set({ clientSecret: 'GOCSPX-in-the-clear' }).run();
+    const clients = createGoogleClientRepository(test.database, test.secrets);
+    clients.sealCleartext();
+    expect(stored()).toMatch(/^v1\./);
+    expect(clients.find()?.clientSecret).toBe('GOCSPX-in-the-clear');
   });
 
   it('is for administrators only', async () => {

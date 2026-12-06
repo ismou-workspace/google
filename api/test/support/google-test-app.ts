@@ -6,7 +6,7 @@ import {
   fillPath,
   type TypePermission,
 } from '@ismou-workspace/contracts';
-import { IN_MEMORY_DATABASE } from '@ismou-workspace/server-kit';
+import { createSecretBox, IN_MEMORY_DATABASE, loadSecretKey } from '@ismou-workspace/server-kit';
 import { openGoogleDatabase } from '../../src/database/google-database';
 import { createGoogleApp, googlePlatformConfig } from '../../src/google.app';
 import { loadGoogleConfig } from '../../src/google.config';
@@ -56,16 +56,23 @@ export function createGoogleTestApp({
   });
   const core = createTestCore({ coreUrl: CORE_URL, appId: 'google' });
   const google = createFakeGoogle({ people: [], calendars: [], events: {}, files: [], ...data });
-  const app = createGoogleApp({ database, config, fetch: core.fetch, googleFetch: google.fetch });
+  const secrets = createSecretBox(loadSecretKey({ databasePath: IN_MEMORY_DATABASE }));
+  const app = createGoogleApp({
+    database,
+    config,
+    secrets,
+    fetch: core.fetch,
+    googleFetch: google.fetch,
+  });
   if (configured) {
-    createGoogleClientRepository(database).replace({
+    createGoogleClientRepository(database, secrets).replace({
       clientId: 'client',
       clientSecret: 'secret-a1b2',
       updatedBy: ADA,
       updatedAt: new Date(0),
     });
   }
-  const connections = createGoogleConnectionRepository(database);
+  const connections = createGoogleConnectionRepository(database, secrets);
   connections.replace({
     accountId: ADA,
     googleEmail: 'ada@gmail.com',
@@ -108,5 +115,5 @@ export function createGoogleTestApp({
       permissions: ['account:read'],
     });
 
-  return { app, core, google, connections, asCore, signedIn };
+  return { app, core, google, database, secrets, connections, asCore, signedIn };
 }

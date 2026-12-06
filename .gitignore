@@ -5,6 +5,7 @@ data/
 *.db
 *.db-shm
 *.db-wal
+*.db.key
 .env
 .env.*
 !.env.example
