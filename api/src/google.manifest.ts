@@ -22,4 +22,6 @@ export const googleManifest: AppManifestDeclaration = {
     'drive.item:write',
   ],
   types: [contactType, calendarType, eventType, driveItemType],
+  // A bridge people seldom open themselves: under the app switcher's "Show more".
+  listed: false,
 };
