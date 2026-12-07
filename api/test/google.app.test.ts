@@ -68,7 +68,9 @@ describe('the Google Bridge', () => {
       const response = await app.request(icon ?? '');
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toContain('image/svg+xml');
-      expect(response.headers.get('cache-control')).toContain('public');
+      // Revalidated on each use: a release's new logo shows at once.
+      expect(response.headers.get('cache-control')).toBe('public, no-cache');
+      expect(response.headers.get('etag')).toBeTruthy();
       expect(await response.text()).toMatch(/^<svg /);
     }
     expect((await app.request('/icons/other.svg')).status).toBe(404);
