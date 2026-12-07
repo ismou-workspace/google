@@ -141,7 +141,7 @@ describe('Google contacts, provided as contacts.contact', () => {
     });
     expect(created.status).toBe(409);
     expect(await created.json()).toEqual({
-      error: { message: 'Link a Google account in the Google bridge first.' },
+      error: { message: 'Link a Google account in the Google Bridge first.' },
     });
     expect(test.google.requests).toEqual([]);
   });

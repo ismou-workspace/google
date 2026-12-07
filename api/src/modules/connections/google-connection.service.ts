@@ -1,4 +1,8 @@
-import type { GoogleConnection } from '@ismou-workspace/google-contracts';
+import {
+  GOOGLE_SERVICES,
+  type GoogleConnection,
+  type GoogleService,
+} from '@ismou-workspace/google-contracts';
 import { HTTPException } from 'hono/http-exception';
 import type { GoogleConnectionRepository } from './google-connection.repository';
 import type { GoogleOAuthClient } from './google-oauth.client';
@@ -45,7 +49,38 @@ export function createGoogleConnectionService({
         googleEmail: connection?.googleEmail ?? null,
         connectedAt: connection?.connectedAt.toISOString() ?? null,
         missingServices: connection ? missingServices(connection.scope) : [],
+        services: Object.fromEntries(
+          GOOGLE_SERVICES.map((service) => [
+            service,
+            !connection?.disabledServices.includes(service),
+          ]),
+        ) as Record<GoogleService, boolean>,
       };
+    },
+
+    /** Turns a service of the account's link on or off: a 409 without a link. */
+    setServiceEnabled(accountId: string, service: GoogleService, enabled: boolean) {
+      if (!connections.setServiceEnabled(accountId, service, enabled)) {
+        throw new HTTPException(409, { message: 'Link a Google account first.' });
+      }
+    },
+
+    /**
+     * Whether the account's link brings the service now: linked, the service on, and granted by
+     * Google.
+     */
+    serviceActive(accountId: string, service: GoogleService): boolean {
+      const connection = connections.find(accountId);
+      return (
+        connection !== undefined &&
+        !connection.disabledServices.includes(service) &&
+        !missingServices(connection.scope).includes(service)
+      );
+    },
+
+    /** Whether the account turned the service off (linked or not, it is on otherwise). */
+    serviceTurnedOff(accountId: string, service: GoogleService): boolean {
+      return connections.find(accountId)?.disabledServices.includes(service) ?? false;
     },
 
     /** Where the browser goes to link a Google account, and the state that binds it. */

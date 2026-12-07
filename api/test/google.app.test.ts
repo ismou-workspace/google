@@ -11,7 +11,7 @@ import { ADA, createGoogleTestApp, GRACE } from './support/google-test-app';
 
 const STANDARD_OPERATIONS = ['list', 'read', 'create', 'update', 'delete'];
 
-describe('the Google bridge', () => {
+describe('the Google Bridge', () => {
   it('declares the types it provides, every standard operation of them, and never shares', async () => {
     const { app } = createGoogleTestApp();
     const manifest = (await (await app.request(APP_PROTOCOL_PATHS.manifest)).json()) as AppManifest;
@@ -53,6 +53,27 @@ describe('the Google bridge', () => {
     ]);
   });
 
+  it('shows as Google Bridge in the app switcher, and as each service where it provides it', async () => {
+    const { app } = createGoogleTestApp();
+    const manifest = (await (await app.request(APP_PROTOCOL_PATHS.manifest)).json()) as AppManifest;
+
+    expect(manifest.name).toBe('Google Bridge');
+    expect(manifest.providers).toEqual({
+      'contacts.contact': { name: 'Google Contacts', icon: '/icons/google-contacts.svg' },
+      'calendar.calendar': { name: 'Google Calendar', icon: '/icons/google-calendar.svg' },
+      'calendar.event': { name: 'Google Calendar', icon: '/icons/google-calendar.svg' },
+      'drive.item': { name: 'Google Drive', icon: '/icons/google-drive.svg' },
+    });
+    for (const { icon } of Object.values(manifest.providers ?? {})) {
+      const response = await app.request(icon ?? '');
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toContain('image/svg+xml');
+      expect(response.headers.get('cache-control')).toContain('public');
+      expect(await response.text()).toMatch(/^<svg /);
+    }
+    expect((await app.request('/icons/other.svg')).status).toBe(404);
+  });
+
   it("forgets a deleted account's Google account, and lets Google forget the bridge", async () => {
     const test = createGoogleTestApp();
 
@@ -83,12 +104,14 @@ describe('linking a Google account', () => {
       googleEmail: 'ada@gmail.com',
       connectedAt: new Date(0).toISOString(),
       missingServices: [],
+      services: { contacts: true, calendar: true, drive: true },
     });
     expect(await status(GRACE)).toEqual({
       configured: true,
       googleEmail: null,
       connectedAt: null,
       missingServices: [],
+      services: { contacts: true, calendar: true, drive: true },
     });
   });
 

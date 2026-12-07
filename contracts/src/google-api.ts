@@ -1,11 +1,18 @@
 import { z } from 'zod';
 
-/* Contract between the Google bridge's web client and its API. */
+/* Contract between the Google Bridge's web client and its API. */
 
-/** Route patterns of the Google bridge's API. */
+/** Route patterns of the Google Bridge's API. */
 export const GOOGLE_API_PATHS = {
   /** GET → `GoogleConnection`; DELETE → 204: forgets the account's Google account (`account:read`). */
   connection: '/api/google/connection',
+  /**
+   * PUT `GoogleServiceSetting` → `GoogleConnection`: turns one service of the account's link on or
+   * off (`account:read`; a 409 without a link).
+   */
+  connectionService: '/api/google/connection/services/:service',
+  /** GET: the logo of a service (`google-drive.svg`...), public: other apps show it as the provider's. */
+  serviceIcon: '/icons/:file',
   /** GET: sends the browser to Google, to link the signed-in account's Google account. */
   connect: '/api/google/connect',
   /** GET: Google's redirect URI. */
@@ -54,6 +61,20 @@ export const GOOGLE_SERVICES = ['contacts', 'calendar', 'drive'] as const;
 export const GoogleServiceSchema = z.enum(GOOGLE_SERVICES);
 export type GoogleService = z.infer<typeof GoogleServiceSchema>;
 
+/** Each service as other apps show it, where the bridge provides it: its own name and logo. */
+export const GOOGLE_SERVICE_PRESENTATIONS: Readonly<
+  Record<GoogleService, { name: string; icon: `/icons/${string}.svg` }>
+> = {
+  contacts: { name: 'Google Contacts', icon: '/icons/google-contacts.svg' },
+  calendar: { name: 'Google Calendar', icon: '/icons/google-calendar.svg' },
+  drive: { name: 'Google Drive', icon: '/icons/google-drive.svg' },
+};
+
+/** Turns a service of the link on or off. */
+export const GoogleServiceSettingSchema = z.object({ enabled: z.boolean() });
+
+export type GoogleServiceSetting = z.infer<typeof GoogleServiceSettingSchema>;
+
 /** Whether the signed-in account linked its Google account to the bridge. */
 export const GoogleConnectionSchema = z.object({
   /** The bridge has Google client credentials: without them, nothing can be linked. */
@@ -66,6 +87,11 @@ export const GoogleConnectionSchema = z.object({
    * left some out at Google): linking again asks for it. Empty without a link.
    */
   missingServices: z.array(GoogleServiceSchema),
+  /**
+   * Which services the account keeps on: those turned off show nowhere (their lists are empty,
+   * other apps stop showing them as the account's). All on without a link.
+   */
+  services: z.record(GoogleServiceSchema, z.boolean()),
 });
 
 export type GoogleConnection = z.infer<typeof GoogleConnectionSchema>;

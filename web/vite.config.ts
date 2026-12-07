@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-/** The Google bridge API in development; in production it serves this client itself. */
+/** The Google Bridge API in development; in production it serves this client itself. */
 const GOOGLE_API_URL = 'http://localhost:4400';
 
 export default defineConfig({
@@ -17,6 +17,7 @@ export default defineConfig({
     proxy: {
       '/api': GOOGLE_API_URL,
       '/.well-known': GOOGLE_API_URL,
+      '/icons': GOOGLE_API_URL,
     },
   },
 });

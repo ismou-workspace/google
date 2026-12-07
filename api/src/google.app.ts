@@ -15,10 +15,12 @@ import { createGoogleApiGateway } from './modules/connections/google-api.gateway
 import { createGoogleConnectionRepository } from './modules/connections/google-connection.repository';
 import { createGoogleConnectionRoutes } from './modules/connections/google-connection.routes';
 import { createGoogleConnectionService } from './modules/connections/google-connection.service';
+import { providersOfService } from './modules/connections/google-service.providers';
 import { createGoogleContactProviders } from './modules/contacts/google-contact.providers';
 import { createGoogleDriveGateway } from './modules/drive/google-drive.gateway';
 import { createGoogleDriveProviders } from './modules/drive/google-drive.providers';
 import { createGoogleEventProviders } from './modules/events/google-event.providers';
+import { createServiceIconRoutes } from './modules/icons/service-icon.routes';
 
 export interface GoogleAppOptions {
   database: GoogleDatabase;
@@ -33,7 +35,7 @@ export interface GoogleAppOptions {
   googleFetch?: typeof globalThis.fetch;
 }
 
-/** What `@ismou-workspace/app-server` needs to know about the Google bridge. */
+/** What `@ismou-workspace/app-server` needs to know about the Google Bridge. */
 export function googlePlatformConfig(
   config: GoogleConfig,
   fetch?: typeof globalThis.fetch,
@@ -49,7 +51,7 @@ export function googlePlatformConfig(
 }
 
 /**
- * Composition root of the Google bridge: an app that keeps no data of its own, and provides
+ * Composition root of the Google Bridge: an app that keeps no data of its own, and provides
  * each account's Google contacts, calendars, events and Drive files to the platform's other apps.
  */
 export function createGoogleApp({
@@ -84,10 +86,24 @@ export function createGoogleApp({
     logger,
     onAccountDeleted: (accountId) => connectionService.disconnect(accountId),
     providers: {
-      ...createGoogleContactProviders({ google }),
-      ...createGoogleCalendarProviders({ google, calendars }),
-      ...createGoogleEventProviders({ google, calendars }),
-      ...createGoogleDriveProviders({ google, drive }),
+      ...providersOfService(
+        'contacts',
+        createGoogleContactProviders({ google }),
+        connectionService,
+      ),
+      ...providersOfService(
+        'calendar',
+        {
+          ...createGoogleCalendarProviders({ google, calendars }),
+          ...createGoogleEventProviders({ google, calendars }),
+        },
+        connectionService,
+      ),
+      ...providersOfService(
+        'drive',
+        createGoogleDriveProviders({ google, drive }),
+        connectionService,
+      ),
     },
   });
 
@@ -95,6 +111,7 @@ export function createGoogleApp({
     publicUrl: config.publicUrl,
     routes: [
       platform.routes,
+      createServiceIconRoutes(),
       createGoogleConnectionRoutes({
         appUrl: config.publicUrl,
         connectionService,
@@ -105,8 +122,10 @@ export function createGoogleApp({
         requireAdministrator: platform.requireAdministrator,
       }),
     ],
+    // Other apps show the services' logos as the provider's.
+    crossOriginResources: ['/icons/'],
     webClient: config.webRoot
-      ? { root: config.webRoot, serverPrefixes: ['/api/', '/.well-known/'] }
+      ? { root: config.webRoot, serverPrefixes: ['/api/', '/.well-known/', '/icons/'] }
       : undefined,
     logger,
   });

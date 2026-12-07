@@ -1,3 +1,4 @@
+import type { GoogleService } from '@ismou-workspace/google-contracts';
 import type { SecretBox } from '@ismou-workspace/server-kit';
 import { eq, lte } from 'drizzle-orm';
 import type { GoogleDatabase } from '../../database/google-database';
@@ -14,6 +15,8 @@ export interface GoogleConnectionRecord {
   connectedAt: Date;
   /** What Google granted the link (space-separated scopes). */
   scope: string;
+  /** The services the account turned off. */
+  disabledServices: GoogleService[];
 }
 
 /** A link to Google under way. */
@@ -69,8 +72,8 @@ export function createGoogleConnectionRepository(database: GoogleDatabase, secre
       return open(row(accountId));
     },
 
-    /** Links (or links again) the account's Google account. */
-    replace(connection: GoogleConnectionRecord) {
+    /** Links (or links again) the account's Google account: the services it turned off stay off. */
+    replace(connection: Omit<GoogleConnectionRecord, 'disabledServices'>) {
       const { accountId, ...values } = sealed(connection);
       database
         .insert(googleConnections)
@@ -103,6 +106,25 @@ export function createGoogleConnectionRepository(database: GoogleDatabase, secre
           .delete(googleConnections)
           .where(eq(googleConnections.accountId, accountId))
           .run();
+      });
+    },
+
+    /** Turns a service of the account's link on or off; `false` without a link. */
+    setServiceEnabled(accountId: string, service: GoogleService, enabled: boolean): boolean {
+      return database.transaction((transaction) => {
+        const found = transaction
+          .select({ disabledServices: googleConnections.disabledServices })
+          .from(googleConnections)
+          .where(eq(googleConnections.accountId, accountId))
+          .get();
+        if (!found) return false;
+        const others = found.disabledServices.filter((disabled) => disabled !== service);
+        transaction
+          .update(googleConnections)
+          .set({ disabledServices: enabled ? others : [...others, service] })
+          .where(eq(googleConnections.accountId, accountId))
+          .run();
+        return true;
       });
     },
 

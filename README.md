@@ -1,10 +1,10 @@
-# Google bridge
+# Google Bridge
 
 Each account's Google contacts, calendars, events and Drive files, provided to the other apps, read and changed at Google: it keeps none of them. An app of [Ismou](https://github.com/ismou-workspace/core): see [`docs/google.md`](docs/google.md), and the platform's documentation in [the SDK](https://github.com/ismou-workspace/sdk/tree/main/docs).
 
 ## Install
 
-In Ismou › Admin › Marketplace, add this repository (`https://github.com/ismou-workspace/google`) and install Google bridge. Or run it on a server of its own, `ghcr.io/ismou-workspace/google` (`PUBLIC_URL`, `CORE_URL`, a volume on `/data`), and enroll it from its address in Admin › Applications.
+In Ismou › Admin › Marketplace, add this repository (`https://github.com/ismou-workspace/google`) and install Google Bridge. Or run it on a server of its own, `ghcr.io/ismou-workspace/google` (`PUBLIC_URL`, `CORE_URL`, a volume on `/data`), and enroll it from its address in Admin › Applications.
 
 ## Develop
 
@@ -25,6 +25,8 @@ pnpm build && pnpm package   # dist/: its marketplace bundle and package file
 ## Release
 
 Set the version in `ismou-app.json`, commit, then tag it (`v0.2.0`) and push the tag: its workflow attaches the bundle to a GitHub release, names it in `ismou-app.json` on `main` and publishes `ghcr.io/ismou-workspace/google`.
+
+`sdk-refresh.yml` takes the platform's packages released within the catalog's ranges by itself (hourly): it raises the patch version (`ismou-app.json`), tags it and releases it, as a tag would; cores with automatic updates on install it by themselves. A release out of a range (`0.6.0` for `^0.5.0`) is a deliberate edit of `pnpm-workspace.yaml`'s catalog.
 
 ## License
 

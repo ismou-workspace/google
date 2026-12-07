@@ -1,3 +1,4 @@
+import type { GoogleService } from '@ismou-workspace/google-contracts';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 /**
@@ -15,4 +16,9 @@ export const googleConnections = sqliteTable('google_connections', {
   connectedAt: integer({ mode: 'timestamp_ms' }).notNull(),
   /** What Google granted the link (space-separated scopes), as it last said. */
   scope: text().notNull(),
+  /**
+   * The services the account turned off: they show nowhere. Kept as those off, so a service the
+   * bridge starts providing is on.
+   */
+  disabledServices: text({ mode: 'json' }).$type<GoogleService[]>().notNull().default([]),
 });

@@ -1,7 +1,8 @@
-/* Contracts of the Google bridge: its API. */
+/* Contracts of the Google Bridge: its API. */
 
 export {
   GOOGLE_API_PATHS,
+  GOOGLE_SERVICE_PRESENTATIONS,
   GOOGLE_SERVICES,
   type GoogleClientInput,
   GoogleClientInputSchema,
@@ -11,4 +12,6 @@ export {
   GoogleConnectionSchema,
   type GoogleService,
   GoogleServiceSchema,
+  type GoogleServiceSetting,
+  GoogleServiceSettingSchema,
 } from './google-api';

@@ -1,8 +1,14 @@
 import type { RequirePermissions } from '@ismou-workspace/app-server';
 import { appEndpoint } from '@ismou-workspace/contracts';
-import { GOOGLE_API_PATHS, type GoogleConnection } from '@ismou-workspace/google-contracts';
-import { createHttpOnlyCookie } from '@ismou-workspace/server-kit';
+import {
+  GOOGLE_API_PATHS,
+  type GoogleConnection,
+  GoogleServiceSchema,
+  GoogleServiceSettingSchema,
+} from '@ismou-workspace/google-contracts';
+import { createHttpOnlyCookie, validate } from '@ismou-workspace/server-kit';
 import { Hono } from 'hono';
+import { z } from 'zod';
 import { GOOGLE_LINK_TTL_MS, type GoogleConnectionService } from './google-connection.service';
 
 export interface GoogleConnectionRoutesOptions {
@@ -39,6 +45,21 @@ export function createGoogleConnectionRoutes({
       await connectionService.disconnect(context.get('current').account.id);
       return context.body(null, 204);
     })
+    .put(
+      GOOGLE_API_PATHS.connectionService,
+      signedIn,
+      validate('param', z.object({ service: GoogleServiceSchema })),
+      validate('json', GoogleServiceSettingSchema),
+      (context) => {
+        const accountId = context.get('current').account.id;
+        connectionService.setServiceEnabled(
+          accountId,
+          context.req.valid('param').service,
+          context.req.valid('json').enabled,
+        );
+        return context.json(connectionService.status(accountId) satisfies GoogleConnection);
+      },
+    )
     .get(GOOGLE_API_PATHS.connect, signedIn, async (context) => {
       const { url, state } = await connectionService.startLink(context.get('current').account.id);
       linkCookie.write(context, state);

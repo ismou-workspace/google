@@ -4,7 +4,7 @@ import * as schema from './schema';
 
 export type GoogleDatabase = Database<typeof schema>;
 
-/** Opens the Google bridge's database and applies pending migrations. */
+/** Opens the Google Bridge's database and applies pending migrations. */
 export function openGoogleDatabase(
   config: Pick<GoogleConfig, 'databasePath' | 'migrationsFolder'>,
 ) {

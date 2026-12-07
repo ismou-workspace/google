@@ -3,8 +3,8 @@ import type { GoogleMessages } from './en';
 
 export const fr: Translation<GoogleMessages> = {
   layout: {
-    appName: 'Google',
-    navigation: 'Google',
+    appName: 'Bridge',
+    navigation: 'Bridge',
     connection: 'Compte Google',
     settings: 'Réglages',
     backHome: 'Retour au compte Google',
@@ -32,6 +32,17 @@ export const fr: Translation<GoogleMessages> = {
         'Vos contacts Google apparaissent dans Contacts, vos agendas Google dans Agenda, votre Google Drive dans Drive. Les modifications que vous y faites sont enregistrées chez Google.',
       unlink: 'Délier',
       unlinkFailed: 'Impossible de délier',
+      choice: {
+        title: 'Ce que le pont apporte',
+        description:
+          'Désactivez ce que vous ne voulez pas dans les autres applications : cela n’y apparaît plus, et revient tel quel une fois réactivé.',
+        failed: 'Impossible de changer ce que le pont apporte',
+        where: {
+          contacts: 'Vos contacts Google, dans Contacts.',
+          calendar: 'Vos agendas Google et leurs événements, dans Agenda.',
+          drive: 'Votre Google Drive, dans Drive.',
+        },
+      },
       missing: {
         title: 'Liez à nouveau votre compte Google',
         description: (services: string) =>

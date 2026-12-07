@@ -1,0 +1,1 @@
+ALTER TABLE `google_connections` ADD `disabled_services` text DEFAULT '[]' NOT NULL;

@@ -29,7 +29,7 @@ const MISSING_SCOPE = Symbol('missing scope');
 const missingScope = () =>
   new HTTPException(409, {
     message:
-      'Link your Google account again in the Google bridge: it needs your leave to reach this.',
+      'Link your Google account again in the Google Bridge: it needs your leave to reach this.',
     cause: MISSING_SCOPE,
   });
 
@@ -83,7 +83,7 @@ export function googleUnreachable(error: unknown): HTTPException {
 
 /** The account linked no Google account: there is nothing to write to. */
 export const notLinked = () =>
-  new HTTPException(409, { message: 'Link a Google account in the Google bridge first.' });
+  new HTTPException(409, { message: 'Link a Google account in the Google Bridge first.' });
 
 /** What `pending` answers, or `undefined` when there is no such thing (a 404). */
 export async function unlessNotFound<Value>(pending: Promise<Value>): Promise<Value | undefined> {

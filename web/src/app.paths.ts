@@ -1,4 +1,4 @@
-/** Pages of the Google bridge's web client. */
+/** Pages of the Google Bridge's web client. */
 export const GOOGLE_WEB_PATHS = {
   /** The account's link to Google. */
   home: '/',

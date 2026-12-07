@@ -1,11 +1,11 @@
 /**
- * Every text of the Google bridge's web client, in English (the source). Shared texts (`common`,
+ * Every text of the Google Bridge's web client, in English (the source). Shared texts (`common`,
  * the design system's) come from `@ismou-workspace/translations`.
  */
 export const en = {
   layout: {
-    appName: 'Google',
-    navigation: 'Google',
+    appName: 'Bridge',
+    navigation: 'Bridge',
     connection: 'Google account',
     settings: 'Settings',
     backHome: 'Back to the Google account',
@@ -33,6 +33,17 @@ export const en = {
         'Your Google contacts show in Contacts, your Google calendars in Calendar, your Google Drive in Drive. Changes you make there are saved at Google.',
       unlink: 'Unlink',
       unlinkFailed: 'Unable to unlink',
+      choice: {
+        title: 'What the bridge brings',
+        description:
+          'Turn off what you don’t want in the other apps: it no longer shows there, and comes back as it was once on again.',
+        failed: 'Unable to change what the bridge brings',
+        where: {
+          contacts: 'Your Google contacts, in Contacts.',
+          calendar: 'Your Google calendars and their events, in Calendar.',
+          drive: 'Your Google Drive, in Drive.',
+        },
+      },
       missing: {
         title: 'Link your Google account again',
         description: (services: string) =>
