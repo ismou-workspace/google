@@ -1,4 +1,4 @@
-import { AppAccountMenu, AppLauncher, useAppSession } from '@ismou-workspace/app-react';
+import { AppAccountMenu, useAppSession, useLauncherApps } from '@ismou-workspace/app-react';
 import { AppFrame, GoogleAppIcon, SidebarNav, SidebarNavItem } from '@ismou-workspace/ui';
 import { GearSixIcon, LinkIcon } from '@phosphor-icons/react';
 import { Link, Outlet, useMatch } from 'react-router';
@@ -9,6 +9,7 @@ import { useMessages } from '../translations';
 export function GoogleLayout() {
   const t = useMessages().layout;
   const { administrator } = useAppSession();
+  const apps = useLauncherApps();
   const inSettings = useMatch(GOOGLE_WEB_PATHS.settings) !== null;
   return (
     <AppFrame
@@ -27,7 +28,7 @@ export function GoogleLayout() {
           )}
         </SidebarNav>
       }
-      actions={<AppLauncher />}
+      apps={apps}
       account={<AppAccountMenu />}
     >
       <Outlet />
