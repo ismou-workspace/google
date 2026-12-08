@@ -51,7 +51,10 @@ function setup(refreshAnswer: () => Promise<GoogleTokens | undefined>) {
   const service = createGoogleConnectionService({
     connections,
     oauth: () => oauth,
-    changes: { linkChanged: (accountId) => void changed.push(accountId) },
+    changes: {
+      linkChanged: (accountId) => void changed.push(accountId),
+      clientChanged: () => undefined,
+    },
   });
   return { database, connections, link, service, changed };
 }

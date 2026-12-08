@@ -25,21 +25,35 @@ export interface GoogleConnectionChangesOptions {
  * (topic `connection`), and its lists of the services concerned, which fill or empty at once.
  */
 export function createGoogleConnectionChanges({ changes }: GoogleConnectionChangesOptions) {
+  /** The account's lists of `services` fill or empty at once. */
+  function listsChanged(accountId: string, services: readonly GoogleService[]) {
+    for (const service of services) {
+      for (const type of GOOGLE_SERVICE_TYPES[service]) {
+        void changes.entity({
+          type,
+          ownerId: accountId,
+          id: null,
+          change: 'updated',
+          parentId: null,
+        });
+      }
+    }
+  }
+
   return {
     /** The account's link changed, and with it what it brings of `services` (all by default). */
     linkChanged(accountId: string, services: readonly GoogleService[] = GOOGLE_SERVICES) {
       void changes.topic(accountId, GOOGLE_TOPICS.connection);
-      for (const service of services) {
-        for (const type of GOOGLE_SERVICE_TYPES[service]) {
-          void changes.entity({
-            type,
-            ownerId: accountId,
-            id: null,
-            change: 'updated',
-            parentId: null,
-          });
-        }
-      }
+      listsChanged(accountId, services);
+    },
+
+    /**
+     * The client at Google changed: whether anyone can link changes for every account using the
+     * bridge, and the accounts in `dropped` lost their link with it.
+     */
+    clientChanged(dropped: readonly string[] = []) {
+      void changes.topic(null, GOOGLE_TOPICS.connection);
+      for (const accountId of dropped) listsChanged(accountId, GOOGLE_SERVICES);
     },
   };
 }

@@ -8,6 +8,9 @@ import { ADA, createGoogleTestApp, GRACE, PUBLIC_URL } from '../../support/googl
 /** The account's link changed: its settings page refreshes. */
 const link = (accountId: string) => ({ kind: 'topic', accountId, topic: 'connection' });
 
+/** Whether anyone can link changed: every account using the bridge hears. */
+const everyone = { kind: 'topic', accountId: null, topic: 'connection' };
+
 /** The account's lists of these types fill or empty. */
 const lists = (accountId: string, types: readonly string[]) =>
   types.map((type) => ({
@@ -21,8 +24,8 @@ const lists = (accountId: string, types: readonly string[]) =>
 
 const ALL_TYPES = ['contacts.contact', 'calendar.calendar', 'calendar.event', 'drive.item'];
 
-function setup() {
-  const test = createGoogleTestApp();
+function setup({ configured = true } = {}) {
+  const test = createGoogleTestApp({ configured });
   const request = (path: string, method: string, accountId: string, body?: unknown) =>
     test.app.request(path, {
       method,
@@ -82,15 +85,39 @@ describe("the link's live updates", () => {
     expect(await test.core.changes()).toEqual([link(ADA), ...lists(ADA, ALL_TYPES)]);
   });
 
-  it('reports the links the client takes with it, to each account whose link it was', async () => {
+  it('reports the client removed to every account, and the lists of the links it takes', async () => {
     const test = setup();
 
     expect((await test.request(GOOGLE_API_PATHS.client, 'DELETE', GRACE)).status).toBe(204);
 
-    expect(await test.core.changes()).toEqual([link(ADA), ...lists(ADA, ALL_TYPES)]);
+    expect(await test.core.changes()).toEqual([everyone, ...lists(ADA, ALL_TYPES)]);
   });
 
-  it('reports nothing when only the secret of the client changes', async () => {
+  it('reports another client ID to every account, and the lists of the links it ends', async () => {
+    const test = setup();
+
+    const saved = await test.request(GOOGLE_API_PATHS.client, 'PUT', GRACE, {
+      clientId: 'another-client',
+      clientSecret: 'other',
+    });
+
+    expect(saved.status).toBe(200);
+    expect(await test.core.changes()).toEqual([everyone, ...lists(ADA, ALL_TYPES)]);
+  });
+
+  it('reports the client set at first to every account: they can link now', async () => {
+    const test = setup({ configured: false });
+
+    const saved = await test.request(GOOGLE_API_PATHS.client, 'PUT', GRACE, {
+      clientId: 'client',
+      clientSecret: 'secret',
+    });
+
+    expect(saved.status).toBe(200);
+    expect(await test.core.changes()).toEqual([everyone]);
+  });
+
+  it('reports a new secret to every account, ending no link', async () => {
     const test = setup();
 
     const saved = await test.request(GOOGLE_API_PATHS.client, 'PUT', GRACE, {
@@ -99,6 +126,6 @@ describe("the link's live updates", () => {
     });
 
     expect(saved.status).toBe(200);
-    expect(await test.core.changes()).toEqual([]);
+    expect(await test.core.changes()).toEqual([everyone]);
   });
 });

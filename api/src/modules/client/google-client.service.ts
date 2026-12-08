@@ -15,7 +15,7 @@ export interface GoogleClientServiceOptions {
   clients: GoogleClientRepository;
   /** The links to Google: they belong to the client they were made with. */
   connections: Pick<GoogleConnectionRepository, 'deleteAll'>;
-  /** Reports the links dropped with the client (live updates). */
+  /** Reports the client changing, and the links dropped with it (live updates). */
   changes: GoogleConnectionChanges;
   /** Where Google sends the browser back (`GOOGLE_API_PATHS.callback` of the bridge). */
   redirectUri: string;
@@ -59,11 +59,6 @@ export function createGoogleClientService({
     return current?.oauth;
   }
 
-  /** Ends every link to Google, and tells each account whose link it was. */
-  function dropLinks() {
-    for (const accountId of connections.deleteAll()) changes.linkChanged(accountId);
-  }
-
   function settings(): GoogleClientSettings {
     const record = clients.find();
     return {
@@ -91,15 +86,17 @@ export function createGoogleClientService({
       if (!clientSecret) {
         throw new HTTPException(400, { message: 'Give the client secret too.' });
       }
-      if (previous && previous.clientId !== input.clientId) dropLinks();
+      const dropped =
+        previous && previous.clientId !== input.clientId ? connections.deleteAll() : [];
       clients.replace({ clientId: input.clientId, clientSecret, updatedBy, updatedAt: new Date() });
+      changes.clientChanged(dropped);
       return settings();
     },
 
     /** Forgets the client, and with it every link to Google. */
     clear() {
       clients.delete();
-      dropLinks();
+      changes.clientChanged(connections.deleteAll());
     },
   };
 }
