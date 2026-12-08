@@ -2,8 +2,9 @@
   "id": "google",
   "name": "Google Bridge",
   "description": "Your Google contacts, calendars and files, in the other applications.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "icon": "icon.svg",
+  "core": "0.11.0",
   "runtime": 1,
   "bundle": {
     "url": "https://github.com/ismou-workspace/google/releases/download/v0.9.0/ismou-google-0.9.0.tar.gz",
