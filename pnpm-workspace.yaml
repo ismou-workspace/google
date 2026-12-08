@@ -5,10 +5,10 @@ packages:
 
 catalog:
   "@ismou-workspace/app-react": ^0.5.2
-  "@ismou-workspace/app-server": ^0.5.3
+  "@ismou-workspace/app-server": ^0.6.0
   "@ismou-workspace/calendar-contracts": ^0.1.2
   "@ismou-workspace/contacts-contracts": ^0.4.0
-  "@ismou-workspace/contracts": ^0.6.0
+  "@ismou-workspace/contracts": ^0.7.0
   "@ismou-workspace/drive-contracts": ^0.1.3
   "@ismou-workspace/server-kit": ^0.6.0
   "@ismou-workspace/translations": ^0.5.6
