@@ -6,7 +6,7 @@
   "icon": "icon.svg",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/google/releases/download/v0.8.2/ismou-google-0.8.2.tar.gz",
-    "sha256": "7b7d7176086d1d8fce13fd0b1cf3f1e29ee8d4fd739dc662d13af687d2b1c7ec"
+    "url": "https://github.com/ismou-workspace/google/releases/download/v0.8.3/ismou-google-0.8.3.tar.gz",
+    "sha256": "fa53ed45c4ae14b97159278322caa3c19797b03ee54a8a2e9ea0dae260b61c27"
   }
 }
