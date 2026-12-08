@@ -8,7 +8,7 @@
   "format": 2,
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/google/releases/download/v0.10.0/ismou-google-0.10.0.tar.gz",
-    "sha256": "adfdaa108d842fcffc53ca9578ad6e2795594ba2789954a957a19df5d4bf5e30"
+    "url": "https://github.com/ismou-workspace/google/releases/download/v0.10.1/ismou-google-0.10.1.tar.gz",
+    "sha256": "64070818ccb16fb4cc8a4959e53ee081e564fc95f54b5e31457020af16d45644"
   }
 }
