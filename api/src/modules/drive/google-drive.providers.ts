@@ -1,5 +1,9 @@
 import type { ProviderCall, ProviderInput, Providers } from '@ismou-workspace/app-server';
-import { MAX_STORED_FILE_BYTES, type ProviderEntity } from '@ismou-workspace/contracts';
+import {
+  CHANGE_LIMITS,
+  MAX_STORED_FILE_BYTES,
+  type ProviderEntity,
+} from '@ismou-workspace/contracts';
 import {
   DRIVE_FILE_PART,
   DRIVE_ITEM_OPERATIONS,
@@ -327,6 +331,13 @@ export function createGoogleDriveProviders({
 
       contains: async ({ ownerId }, ancestor, itemId) =>
         ancestor.type === DRIVE_ITEM_TYPE_ID && isWithin(ownerId, ancestor.id, itemId),
+
+      // Live updates: the folders a change lies within, one light read a folder.
+      ancestors: async ({ ownerId }, itemId) =>
+        (await drive.parentIds(ownerId, itemId, CHANGE_LIMITS.ancestors)).map((id) => ({
+          type: DRIVE_ITEM_TYPE_ID,
+          id,
+        })),
 
       create,
 

@@ -1,8 +1,10 @@
+import { GOOGLE_TOPICS } from '@ismou-workspace/google-contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchClientSettings, removeClient, saveClient } from '../../api/client.api';
 import { CONNECTION_QUERY_KEY } from '../use-connection';
 
-const CLIENT_QUERY_KEY = ['google-client'] as const;
+/** What sets the links up, under their topic. */
+const CLIENT_QUERY_KEY = [GOOGLE_TOPICS.connection, 'client'] as const;
 
 /** The bridge's client at Google, as administrators see it (the secret's end only). */
 export function useGoogleClient() {

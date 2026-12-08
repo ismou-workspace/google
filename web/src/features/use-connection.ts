@@ -1,8 +1,9 @@
-import type { GoogleConnection } from '@ismou-workspace/google-contracts';
+import { GOOGLE_TOPICS, type GoogleConnection } from '@ismou-workspace/google-contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { disconnect, fetchConnection, setServiceEnabled } from '../api/connection.api';
 
-export const CONNECTION_QUERY_KEY = ['google-connection'] as const;
+/** The account's link, under its topic: the bridge reports it when it changes. */
+export const CONNECTION_QUERY_KEY = [GOOGLE_TOPICS.connection, 'link'] as const;
 
 /** The signed-in account's link to Google. */
 export function useConnection() {

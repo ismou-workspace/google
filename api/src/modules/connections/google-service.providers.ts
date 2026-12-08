@@ -40,6 +40,7 @@ export function providersOfService(
         ...(provider.update && { update: guarded(provider.update) }),
         ...(provider.delete && { delete: guarded(provider.delete) }),
         ...(provider.contains && { contains: guarded(provider.contains) }),
+        ...(provider.ancestors && { ancestors: guarded(provider.ancestors) }),
         ...(provider.operations && {
           operations: Object.fromEntries(
             Object.entries(provider.operations).map(([name, operation]) => [

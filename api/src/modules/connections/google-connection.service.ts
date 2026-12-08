@@ -4,6 +4,7 @@ import {
   type GoogleService,
 } from '@ismou-workspace/google-contracts';
 import { HTTPException } from 'hono/http-exception';
+import type { GoogleConnectionChanges } from './google-connection.changes';
 import type { GoogleConnectionRepository } from './google-connection.repository';
 import type { GoogleOAuthClient } from './google-oauth.client';
 import { missingServices } from './google-scopes';
@@ -17,6 +18,8 @@ export interface GoogleConnectionServiceOptions {
   connections: GoogleConnectionRepository;
   /** The client at Google in use now; `undefined` until an administrator sets one. */
   oauth: () => GoogleOAuthClient | undefined;
+  /** Reports a link made, changed or dropped (live updates). */
+  changes: GoogleConnectionChanges;
 }
 
 const notConfigured = () =>
@@ -26,6 +29,7 @@ const notConfigured = () =>
 export function createGoogleConnectionService({
   connections,
   oauth: currentOAuth,
+  changes,
 }: GoogleConnectionServiceOptions) {
   /** One refresh per account at a time. */
   const pendingRefreshes = new Map<string, Promise<string | undefined>>();
@@ -34,7 +38,9 @@ export function createGoogleConnectionService({
     const tokens = await currentOAuth()?.refresh(refreshToken);
     if (!tokens) {
       // Google no longer lets the bridge in: the link is over (unless linked again meanwhile).
-      connections.deleteByRefreshToken(accountId, refreshToken);
+      if (connections.deleteByRefreshToken(accountId, refreshToken)) {
+        changes.linkChanged(accountId);
+      }
       return undefined;
     }
     connections.updateTokens(accountId, refreshToken, tokens);
@@ -63,6 +69,7 @@ export function createGoogleConnectionService({
       if (!connections.setServiceEnabled(accountId, service, enabled)) {
         throw new HTTPException(409, { message: 'Link a Google account first.' });
       }
+      changes.linkChanged(accountId, [service]);
     },
 
     /**
@@ -114,6 +121,7 @@ export function createGoogleConnectionService({
       // once, the new link's tokens with it (same Google account, same client). Unused, they
       // simply lapse.
       connections.replace({ accountId, googleEmail, ...tokens, connectedAt: new Date() });
+      changes.linkChanged(accountId);
     },
 
     /** Forgets the account's Google account, and lets Google forget the bridge. */
@@ -121,6 +129,7 @@ export function createGoogleConnectionService({
       const connection = connections.find(accountId);
       if (!connection) return;
       connections.delete(accountId);
+      changes.linkChanged(accountId);
       await currentOAuth()?.revoke(connection.refreshToken);
     },
 

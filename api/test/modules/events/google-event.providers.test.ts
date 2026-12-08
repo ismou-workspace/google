@@ -3,6 +3,7 @@ import type { ProviderEntity, ProviderEntityList } from '@ismou-workspace/contra
 import { describe, expect, it } from 'vitest';
 import type { GoogleCalendarListEntry } from '../../../src/modules/calendars/google-calendar.mapper';
 import { eventEntityIdOf, type GoogleEvent } from '../../../src/modules/events/google-event.mapper';
+import { createGoogleEventProviders } from '../../../src/modules/events/google-event.providers';
 import { ADA, createGoogleTestApp, GRACE, providedPath } from '../../support/google-test-app';
 
 const EVENT = 'calendar.event';
@@ -277,5 +278,20 @@ describe('Google events, provided as calendar.event', () => {
     expect(((await response.json()) as { error: { message: string } }).error.message).toMatch(
       /^Google can't be reached: Connect Timeout Error/,
     );
+  });
+});
+
+describe('the calendar of an event', () => {
+  it('is told by its id, without asking Google', async () => {
+    const provider = createGoogleEventProviders({
+      google: {} as never,
+      calendars: {} as never,
+    })[EVENT];
+    const call = { ownerId: ADA, actorId: ADA, appId: 'calendar', within: undefined };
+
+    expect(await provider?.ancestors?.(call, eventEntityIdOf(WORK, 'review'))).toEqual([
+      { type: CALENDAR, id: WORK },
+    ]);
+    expect(await provider?.ancestors?.(call, 'no-event')).toEqual([]);
   });
 });

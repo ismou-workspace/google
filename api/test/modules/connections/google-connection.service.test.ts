@@ -36,9 +36,24 @@ function setup(refreshAnswer: () => Promise<GoogleTokens | undefined>) {
       scope: SCOPE_BEFORE_DRIVE,
     });
   link('first-link');
-  const oauth = { refresh: refreshAnswer } as unknown as GoogleOAuthClient;
-  const service = createGoogleConnectionService({ connections, oauth: () => oauth });
-  return { database, connections, link, service };
+  const oauth = {
+    refresh: refreshAnswer,
+    completeAuthorization: async () => ({
+      googleEmail: 'ada.lovelace@gmail.com',
+      refreshToken: 'new-link',
+      accessToken: 'access-of-new-link',
+      accessTokenExpiresAt: new Date(Date.now() + 3_600_000),
+      scope: GOOGLE_SCOPE,
+    }),
+  } as unknown as GoogleOAuthClient;
+  /** The accounts whose link the service reported changed. */
+  const changed: string[] = [];
+  const service = createGoogleConnectionService({
+    connections,
+    oauth: () => oauth,
+    changes: { linkChanged: (accountId) => void changed.push(accountId) },
+  });
+  return { database, connections, link, service, changed };
 }
 
 describe('Google links', () => {
@@ -47,7 +62,7 @@ describe('Google links', () => {
     const answer = new Promise<GoogleTokens | undefined>((resolve) => {
       finish = resolve;
     });
-    const { connections, link, service } = setup(() => answer);
+    const { connections, link, service, changed } = setup(() => answer);
 
     const renewal = service.accessToken(ADA);
     // Linked again while the old link's renewal is under way, which Google then refuses.
@@ -56,6 +71,31 @@ describe('Google links', () => {
     await renewal;
 
     expect(connections.find(ADA)?.refreshToken).toBe('second-link');
+    expect(changed).toEqual([]);
+  });
+
+  it('tells a link made', async () => {
+    const { connections, service, changed } = setup(async () => undefined);
+    connections.createAttempt({
+      state: 'state',
+      codeVerifier: 'verifier',
+      accountId: ADA,
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+
+    await service.finishLink(ADA, 'state', new URL('http://localhost:4400/api/google/callback'));
+
+    expect(connections.find(ADA)?.googleEmail).toBe('ada.lovelace@gmail.com');
+    expect(changed).toEqual([ADA]);
+  });
+
+  it('drops a link Google no longer renews, and tells it', async () => {
+    const { connections, service, changed } = setup(async () => undefined);
+
+    expect(await service.accessToken(ADA)).toBeUndefined();
+
+    expect(connections.find(ADA)).toBeUndefined();
+    expect(changed).toEqual([ADA]);
   });
 
   it('keeps a new link from the tokens of the old one', async () => {

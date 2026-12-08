@@ -145,6 +145,12 @@ export function createGoogleEventProviders({
       );
     },
 
+    // Live updates: its calendar, told by its id, without asking Google.
+    async ancestors(_call, entityId) {
+      const calendarId = parseEventEntityId(entityId)?.calendarId;
+      return calendarId === undefined ? [] : [{ type: CALENDAR_TYPE_ID, id: calendarId }];
+    },
+
     async create({ ownerId }, calendarId, input) {
       if (calendarId === null) {
         throw new HTTPException(400, { message: 'An event is created in a calendar.' });

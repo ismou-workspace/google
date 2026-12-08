@@ -98,14 +98,18 @@ export function createGoogleConnectionRepository(database: GoogleDatabase, secre
       });
     },
 
-    /** Drops the link made with `refreshToken`, unless the account linked again since. */
-    deleteByRefreshToken(accountId: string, refreshToken: string) {
-      database.transaction((transaction) => {
-        if (!isLinkOf(accountId, refreshToken)) return;
+    /**
+     * Drops the link made with `refreshToken`, unless the account linked again since: whether it
+     * did.
+     */
+    deleteByRefreshToken(accountId: string, refreshToken: string): boolean {
+      return database.transaction((transaction) => {
+        if (!isLinkOf(accountId, refreshToken)) return false;
         transaction
           .delete(googleConnections)
           .where(eq(googleConnections.accountId, accountId))
           .run();
+        return true;
       });
     },
 
@@ -132,10 +136,17 @@ export function createGoogleConnectionRepository(database: GoogleDatabase, secre
       database.delete(googleConnections).where(eq(googleConnections.accountId, accountId)).run();
     },
 
-    /** Every link and pending link: they belong to a client the bridge no longer uses. */
-    deleteAll() {
-      database.delete(googleConnections).run();
+    /**
+     * Every link and pending link: they belong to a client the bridge no longer uses. The
+     * accounts whose link it dropped.
+     */
+    deleteAll(): string[] {
+      const dropped = database
+        .delete(googleConnections)
+        .returning({ accountId: googleConnections.accountId })
+        .all();
       database.delete(googleLinkAttempts).run();
+      return dropped.map(({ accountId }) => accountId);
     },
 
     /** Seals the tokens earlier versions kept in the clear: once, at the start. */

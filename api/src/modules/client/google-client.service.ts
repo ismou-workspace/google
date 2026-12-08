@@ -1,5 +1,6 @@
 import type { GoogleClientInput, GoogleClientSettings } from '@ismou-workspace/google-contracts';
 import { HTTPException } from 'hono/http-exception';
+import type { GoogleConnectionChanges } from '../connections/google-connection.changes';
 import type { GoogleConnectionRepository } from '../connections/google-connection.repository';
 import {
   createGoogleOAuthClient,
@@ -14,6 +15,8 @@ export interface GoogleClientServiceOptions {
   clients: GoogleClientRepository;
   /** The links to Google: they belong to the client they were made with. */
   connections: Pick<GoogleConnectionRepository, 'deleteAll'>;
+  /** Reports the links dropped with the client (live updates). */
+  changes: GoogleConnectionChanges;
   /** Where Google sends the browser back (`GOOGLE_API_PATHS.callback` of the bridge). */
   redirectUri: string;
   /** Outbound HTTP to Google. */
@@ -27,6 +30,7 @@ export interface GoogleClientServiceOptions {
 export function createGoogleClientService({
   clients,
   connections,
+  changes,
   redirectUri,
   fetch,
 }: GoogleClientServiceOptions) {
@@ -53,6 +57,11 @@ export function createGoogleClientService({
       };
     }
     return current?.oauth;
+  }
+
+  /** Ends every link to Google, and tells each account whose link it was. */
+  function dropLinks() {
+    for (const accountId of connections.deleteAll()) changes.linkChanged(accountId);
   }
 
   function settings(): GoogleClientSettings {
@@ -82,7 +91,7 @@ export function createGoogleClientService({
       if (!clientSecret) {
         throw new HTTPException(400, { message: 'Give the client secret too.' });
       }
-      if (previous && previous.clientId !== input.clientId) connections.deleteAll();
+      if (previous && previous.clientId !== input.clientId) dropLinks();
       clients.replace({ clientId: input.clientId, clientSecret, updatedBy, updatedAt: new Date() });
       return settings();
     },
@@ -90,7 +99,7 @@ export function createGoogleClientService({
     /** Forgets the client, and with it every link to Google. */
     clear() {
       clients.delete();
-      connections.deleteAll();
+      dropLinks();
     },
   };
 }

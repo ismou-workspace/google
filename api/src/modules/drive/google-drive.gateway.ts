@@ -34,20 +34,22 @@ export function createGoogleDriveGateway({ google }: GoogleDriveGatewayOptions) 
     return google.requestLinked<GoogleFile>(ownerId, fileUrl(fileId, { fields: FILE_FIELDS }));
   }
 
+  /** The id of the account's My Drive (the parent of its top items). */
+  function rootId(ownerId: string): Promise<string> {
+    const cached = roots.get(ownerId);
+    if (cached && cached.expiresAt > Date.now()) return cached.id;
+    const id = google
+      .requestLinked<{ id: string }>(ownerId, fileUrl('root', { fields: 'id' }))
+      .then((root) => root.id);
+    id.catch(() => roots.delete(ownerId));
+    roots.set(ownerId, { id, expiresAt: Date.now() + ROOT_TTL_MS });
+    return id;
+  }
+
   return {
     find,
 
-    /** The id of the account's My Drive (the parent of its top items). */
-    rootId(ownerId: string): Promise<string> {
-      const cached = roots.get(ownerId);
-      if (cached && cached.expiresAt > Date.now()) return cached.id;
-      const id = google
-        .requestLinked<{ id: string }>(ownerId, fileUrl('root', { fields: 'id' }))
-        .then((root) => root.id);
-      id.catch(() => roots.delete(ownerId));
-      roots.set(ownerId, { id, expiresAt: Date.now() + ROOT_TTL_MS });
-      return id;
-    },
+    rootId,
 
     /**
      * The files matching a Drive query, at most `limit`; `undefined` when the account linked no
@@ -106,6 +108,30 @@ export function createGoogleDriveGateway({ google }: GoogleDriveGatewayOptions) 
         parentId = parent.parents?.[0];
       }
       return ancestors;
+    },
+
+    /**
+     * The ids of the folders above a file, nearest first, up to the top of its drive (left out),
+     * at most `limit`: Google tells parents one file at a time, so one light read a folder. A
+     * folder that can't be read (another drive's, shared from above) ends the chain there.
+     */
+    async parentIds(ownerId: string, fileId: string, limit: number): Promise<string[]> {
+      const parentOf = async (id: string) =>
+        (
+          await google.requestLinked<Pick<GoogleFile, 'parents'>>(
+            ownerId,
+            fileUrl(id, { fields: 'parents' }),
+          )
+        ).parents?.[0];
+      const [root, first] = await Promise.all([rootId(ownerId), parentOf(fileId)]);
+      const chain: string[] = [];
+      let parentId = first;
+      while (parentId !== undefined && parentId !== root && chain.length < limit) {
+        chain.push(parentId);
+        if (chain.length === limit) break;
+        parentId = await parentOf(parentId).catch(() => undefined);
+      }
+      return chain;
     },
 
     /** Which of these folders hold at least one folder outside the trash. */

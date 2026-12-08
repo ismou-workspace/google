@@ -1,3 +1,4 @@
+import type { LiveTopic } from '@ismou-workspace/contracts';
 import { z } from 'zod';
 
 /* Contract between the Google Bridge's web client and its API. */
@@ -23,6 +24,18 @@ export const GOOGLE_API_PATHS = {
    */
   client: '/api/google/client',
 } as const;
+
+/**
+ * The topics of the bridge's own data (live updates): its server reports them when that data
+ * changes, and they root the query keys of that data in its web client.
+ */
+export const GOOGLE_TOPICS = {
+  /**
+   * An account's link to Google (`GoogleConnection`), and what sets it up (the client at Google):
+   * reported to the account whose link was made, changed or dropped.
+   */
+  connection: 'connection',
+} as const satisfies Record<string, LiveTopic>;
 
 /**
  * The bridge's OAuth client at Google, as administrators see it: the secret stays on the server,

@@ -12,6 +12,7 @@ import { createGoogleClientRepository } from './modules/client/google-client.rep
 import { createGoogleClientRoutes } from './modules/client/google-client.routes';
 import { createGoogleClientService } from './modules/client/google-client.service';
 import { createGoogleApiGateway } from './modules/connections/google-api.gateway';
+import { createGoogleConnectionChanges } from './modules/connections/google-connection.changes';
 import { createGoogleConnectionRepository } from './modules/connections/google-connection.repository';
 import { createGoogleConnectionRoutes } from './modules/connections/google-connection.routes';
 import { createGoogleConnectionService } from './modules/connections/google-connection.service';
@@ -66,16 +67,26 @@ export function createGoogleApp({
   const clients = createGoogleClientRepository(database, secrets);
   clients.sealCleartext();
   connections.sealCleartext();
+  // The providers take the links, while the links report their changes through the platform:
+  // they reach it once requests come in.
+  const linkChanges = createGoogleConnectionChanges({
+    changes: {
+      entity: (input) => platform.changes.entity(input),
+      topic: (accountId, topic) => platform.changes.topic(accountId, topic),
+    },
+  });
   // The client at Google: set by an administrator in the bridge, none at first.
   const clientService = createGoogleClientService({
     clients,
     connections,
+    changes: linkChanges,
     redirectUri: appEndpoint(config.publicUrl, GOOGLE_API_PATHS.callback),
     fetch: googleFetch,
   });
   const connectionService = createGoogleConnectionService({
     connections,
     oauth: clientService.oauth,
+    changes: linkChanges,
   });
   const google = createGoogleApiGateway({ connectionService, fetch: googleFetch });
   const calendars = createGoogleCalendarGateway({ google });

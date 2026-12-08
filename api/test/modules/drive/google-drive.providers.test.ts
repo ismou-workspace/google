@@ -7,7 +7,7 @@ import {
 import { type DriveItem, DriveItemSchema } from '@ismou-workspace/drive-contracts';
 import { describe, expect, it } from 'vitest';
 import { type FakeDriveFile, FAKE_DRIVE_ROOT as ROOT } from '../../support/fake-google-drive';
-import { createGoogleTestApp, GRACE, providedPath } from '../../support/google-test-app';
+import { ADA, createGoogleTestApp, GRACE, providedPath } from '../../support/google-test-app';
 
 const ITEM = 'drive.item';
 const items = providedPath(ITEM);
@@ -377,6 +377,33 @@ describe('Google Drive, provided as drive.item', () => {
       body: { parentId: 'reports' },
     });
     expect(intoItself.status).toBe(400);
+  });
+
+  it('reports its writes with the folders they lie within, one light read a folder', async () => {
+    const test = setup();
+
+    await test.asCore(providedPath(ITEM, 'notes'), {
+      permission: WRITE,
+      method: 'PATCH',
+      body: { name: 'Minutes.md' },
+    });
+    await test.asCore(operation('notes', 'trash'), { permission: WRITE, method: 'POST' });
+
+    const above = [
+      { type: ITEM, id: 'reports' },
+      { type: ITEM, id: 'work' },
+    ];
+    expect(await test.core.changes()).toEqual([
+      {
+        kind: 'entity',
+        type: ITEM,
+        ownerId: ADA,
+        id: 'notes',
+        change: 'updated',
+        ancestors: above,
+      },
+    ]);
+    expect(test.google.requests.some(({ query }) => query.get('fields') === 'parents')).toBe(true);
   });
 
   it('deletes an item at Google', async () => {
