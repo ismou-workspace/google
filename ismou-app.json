@@ -2,7 +2,7 @@
   "id": "google",
   "name": "Google Bridge",
   "description": "Your Google contacts, calendars and files, in the other applications.",
-  "version": "0.10.6",
+  "version": "0.10.7",
   "icon": "icon.svg",
   "format": 3,
   "platform": "0.8.2",
