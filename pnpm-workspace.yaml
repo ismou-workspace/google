@@ -4,7 +4,7 @@ packages:
   - contracts
 
 catalog:
-  "@ismou-workspace/app-react": ^0.6.1
+  "@ismou-workspace/app-react": ^0.6.2
   "@ismou-workspace/app-server": ^0.6.5
   "@ismou-workspace/calendar-contracts": ^0.10.0
   "@ismou-workspace/contacts-contracts": ^0.10.0
