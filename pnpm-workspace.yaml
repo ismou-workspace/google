@@ -8,7 +8,7 @@ catalog:
   "@ismou-workspace/app-server": ^0.6.5
   "@ismou-workspace/calendar-contracts": ^0.10.0
   "@ismou-workspace/contacts-contracts": ^0.10.0
-  "@ismou-workspace/contracts": ^0.9.0
+  "@ismou-workspace/contracts": ^0.9.3
   "@ismou-workspace/drive-contracts": ^0.9.0
   "@ismou-workspace/server-kit": ^0.6.6
   "@ismou-workspace/translations": ^0.5.14
