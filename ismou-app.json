@@ -3,5 +3,12 @@
   "name": "Google",
   "description": "Your Google contacts, calendars and files, in the other applications.",
   "version": "1.0.0",
-  "icon": "icon.svg"
+  "icon": "icon.svg",
+  "format": 1,
+  "platform": "1.0.0",
+  "runtime": 1,
+  "bundle": {
+    "url": "https://github.com/ismou-workspace/google/releases/download/v1.0.0/ismou-google-1.0.0.tar.gz",
+    "sha256": "49f8fbd736a909a4db383a0768758362795bd94b4f29564e0a86159c9c3e20d3"
+  }
 }
