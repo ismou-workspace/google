@@ -1,0 +1,40 @@
+{
+  "name": "@ismou-workspace/google-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env.development --env-file-if-exists=.env.local --watch --import tsx src/main.ts | pino-pretty",
+    "build": "ismou-bundle-server src/main.ts dist/server.mjs --external better-sqlite3",
+    "package": "ismou-pack-app .. ../dist",
+    "start": "node --enable-source-maps dist/server.mjs",
+    "db:generate": "drizzle-kit generate",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ismou-workspace/app-server": "catalog:",
+    "@ismou-workspace/calendar-contracts": "catalog:",
+    "@ismou-workspace/contacts-contracts": "catalog:",
+    "@ismou-workspace/contracts": "catalog:",
+    "@ismou-workspace/drive-contracts": "catalog:",
+    "@ismou-workspace/mail-contracts": "catalog:",
+    "@ismou-workspace/server-kit": "catalog:",
+    "@date-fns/tz": "catalog:",
+    "better-sqlite3": "catalog:",
+    "drizzle-orm": "catalog:",
+    "hono": "catalog:",
+    "openid-client": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ismou-workspace/tsconfig": "catalog:",
+    "@ismou-workspace/ui": "catalog:",
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:",
+    "pino-pretty": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

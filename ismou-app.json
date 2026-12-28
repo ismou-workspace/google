@@ -1,0 +1,7 @@
+{
+  "id": "google",
+  "name": "Google",
+  "description": "Your Google contacts, calendars and files, in the other applications.",
+  "version": "1.0.0",
+  "icon": "icon.svg"
+}

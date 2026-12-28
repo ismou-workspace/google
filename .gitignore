@@ -1,0 +1,14 @@
+node_modules/
+dist/
+# The servers' data: databases, and the apps the core installed.
+data/
+*.db
+*.db-shm
+*.db-wal
+*.db.key
+.env
+.env.*
+!.env.example
+!.env.development
+*.tsbuildinfo
+coverage/
