@@ -133,9 +133,9 @@ export function createGoogleAdministrationSettings({
   return {
     overview({ locale }) {
       const words = GOOGLE_SETTINGS_MESSAGES[locale];
-      const { configured, clientId } = clientService.settings();
+      const { configured } = clientService.settings();
       return {
-        summary: (clientId ?? words.notSetUp).slice(0, 200),
+        summary: configured ? words.connected : words.notSetUp,
         ...(!configured && { attention: { tone: 'neutral' as const, label: words.notSetUp } }),
         entries: [{ label: words.everyone, page: 'main' }],
       };
