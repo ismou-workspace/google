@@ -5,10 +5,10 @@
   "version": "1.0.1",
   "icon": "icon.svg",
   "format": 1,
-  "platform": "1.0.0",
+  "platform": "1.0.1",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/google/releases/download/v1.0.0/ismou-google-1.0.0.tar.gz",
-    "sha256": "49f8fbd736a909a4db383a0768758362795bd94b4f29564e0a86159c9c3e20d3"
+    "url": "https://github.com/ismou-workspace/google/releases/download/v1.0.1/ismou-google-1.0.1.tar.gz",
+    "sha256": "472d6942bf50c732653c97108483b066c2acd6efeaf3b55fc471705c2c6c469a"
   }
 }
