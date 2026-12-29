@@ -19,8 +19,8 @@ catalogs:
       specifier: ^1.0.1
       version: 1.0.1
     '@ismou-workspace/contacts-contracts':
-      specifier: ^1.0.0
-      version: 1.0.0
+      specifier: ^1.0.1
+      version: 1.0.1
     '@ismou-workspace/contracts':
       specifier: ^1.0.1
       version: 1.0.1
@@ -100,7 +100,7 @@ importers:
         version: 1.0.1
       '@ismou-workspace/contacts-contracts':
         specifier: 'catalog:'
-        version: 1.0.0
+        version: 1.0.1
       '@ismou-workspace/contracts':
         specifier: 'catalog:'
         version: 1.0.1
@@ -952,8 +952,8 @@ packages:
   '@ismou-workspace/calendar-contracts@1.0.1':
     resolution: {integrity: sha512-dsVumiulTOCMWHdlxSGcQbH2/bb3zU6XExnx9cKfqIM5HgQTs8UC4UVwfT5gmwKqqgzXAfH/KR+ckXYZeeZ+ew==}
 
-  '@ismou-workspace/contacts-contracts@1.0.0':
-    resolution: {integrity: sha512-EOLrSxh+DA7JyguqcrKfrVCeGvk7CD8iMPZipkl7VdEnhX+ggWleVmhfqauP4amwAecOHeo9P4jj81ID4XaTeg==}
+  '@ismou-workspace/contacts-contracts@1.0.1':
+    resolution: {integrity: sha512-T+uKfoNIe/T4CWr8N6hZ0iEEq/CeGBvizoTas+WaRgqyysC+mAHE00tRo8Guq7mBytyJfhro2poXslWc5mky9Q==}
 
   '@ismou-workspace/contracts@1.0.1':
     resolution: {integrity: sha512-qEILqOOQUbsqXDTgvdzSM0XJ2XXzY0g78ef+xF3W9pjeyb5OHhn968omoFJ932LSYrvhyLQPdR5nnLJcpwFc9A==}
@@ -4151,7 +4151,7 @@ snapshots:
       windows-iana: 5.1.0
       zod: 4.6.7
 
-  '@ismou-workspace/contacts-contracts@1.0.0':
+  '@ismou-workspace/contacts-contracts@1.0.1':
     dependencies:
       '@ismou-workspace/contracts': 1.0.1
       ical.js: 2.2.1
