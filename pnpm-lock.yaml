@@ -25,11 +25,11 @@ catalogs:
       specifier: ^1.2.0
       version: 1.2.0
     '@ismou-workspace/drive-contracts':
-      specifier: ^1.0.1
-      version: 1.0.1
+      specifier: ^1.1.0
+      version: 1.1.0
     '@ismou-workspace/mail-contracts':
-      specifier: ^1.0.1
-      version: 1.0.1
+      specifier: ^1.0.2
+      version: 1.0.2
     '@ismou-workspace/server-kit':
       specifier: ^1.2.0
       version: 1.2.0
@@ -106,10 +106,10 @@ importers:
         version: 1.2.0
       '@ismou-workspace/drive-contracts':
         specifier: 'catalog:'
-        version: 1.0.1
+        version: 1.1.0
       '@ismou-workspace/mail-contracts':
         specifier: 'catalog:'
-        version: 1.0.1
+        version: 1.0.2
       '@ismou-workspace/server-kit':
         specifier: 'catalog:'
         version: 1.2.0(@types/node@26.6.11)
@@ -958,11 +958,11 @@ packages:
   '@ismou-workspace/contracts@1.2.0':
     resolution: {integrity: sha512-xfnJ/lUU0sxloGvC1WJzuLWdqZc8OwZVoNC/HOjG+f4oEwl0S2DMeq+gySVPZfHlN/4CjhjiPReyRZ91GX6QJw==}
 
-  '@ismou-workspace/drive-contracts@1.0.1':
-    resolution: {integrity: sha512-2W30pSG1lvroS9+o21TFbDOKqVaYLQjVzQPPG3r6XW4Nld9rs8pw8+zlEuskE8IgEczdLA89SyDjN7musoDv6A==}
+  '@ismou-workspace/drive-contracts@1.1.0':
+    resolution: {integrity: sha512-AFfV1NwFKxYQev98zMA0y2PK6hhJQknwelo4dMaVvhXeWwNqzVmd4xKZvCflrou95qjudhVNFQcZ8C9T/INSNQ==}
 
-  '@ismou-workspace/mail-contracts@1.0.1':
-    resolution: {integrity: sha512-KMt1A+IeyByLe4DRhPX7d2oZsgVQ+0tR4vLeNQTLL8+/wDx8eiqsXozn4l0aGX1nmF81WX4sOaOQ12XVZwwGMg==}
+  '@ismou-workspace/mail-contracts@1.0.2':
+    resolution: {integrity: sha512-NZfc0MfGUtTdkwxfZ7+RnVRT00iljfsTie7c0BlrYtxsKR3MURmIctfe8Gm0KaHW+nec/6NpoBgJibEhdfw/FQ==}
 
   '@ismou-workspace/mascot@1.0.0':
     resolution: {integrity: sha512-VhPD01vbbSye3w041Wcp5U8LqnEJTzphGQW6T2Yw9iLTjSZoodlLZ8t9AFeTsHhTIKpH+w3nwozNbGuNphw3og==}
@@ -4162,12 +4162,12 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@ismou-workspace/drive-contracts@1.0.1':
+  '@ismou-workspace/drive-contracts@1.1.0':
     dependencies:
       '@ismou-workspace/contracts': 1.2.0
       zod: 4.6.7
 
-  '@ismou-workspace/mail-contracts@1.0.1':
+  '@ismou-workspace/mail-contracts@1.0.2':
     dependencies:
       '@ismou-workspace/contracts': 1.2.0
       html-to-text: 10.0.1
