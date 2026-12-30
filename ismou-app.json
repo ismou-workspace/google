@@ -2,7 +2,7 @@
   "id": "google",
   "name": "Google",
   "description": "Your Google contacts, calendars and files, in the other applications.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "icon": "icon.svg",
   "format": 1,
   "platform": "1.2.0",
